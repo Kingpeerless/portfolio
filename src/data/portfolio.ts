@@ -90,9 +90,8 @@ export const SITE_CONFIG = {
     detail:
       'Open to frontend engineering, interactive AI prototyping, creative direction, and human-in-the-loop evaluation projects.',
   },
-  email: 'hello@stephencreates.dev',
-  emailPlaceholderNote:
-    'Placeholder email — replace with your preferred inbox in src/data/portfolio.ts before publishing.',
+  email: 'kingpeerless080@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/in/stephen-ogbaretin-b12035262/',
   xUrl: 'https://x.com/Stephencreates0',
   xHandle: '@Stephencreates0',
   githubUrl: 'https://github.com/Kingpeerless',
