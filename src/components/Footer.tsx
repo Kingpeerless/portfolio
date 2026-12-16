@@ -48,6 +48,16 @@ export function Footer({showGuides, onToggleGuides}: FooterProps) {
           </button>
 
           <a
+            href={SITE_CONFIG.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-mono text-xs text-[#969C95] transition-colors hover:text-[#C5FF4A]"
+          >
+            <span>LinkedIn</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+
+          <a
             href={SITE_CONFIG.xUrl}
             target="_blank"
             rel="noopener noreferrer"
