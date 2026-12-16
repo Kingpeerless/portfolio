@@ -1,3 +1,10 @@
+export const FOOD_LEGENDS_GAME_URL =
+  'https://w.run/boldgecko802/junk-food-world';
+export const FOOD_LEGENDS_REPO_URL =
+  'https://github.com/Kingpeerless/food-legends';
+export const SENTRA_REPO_URL =
+  'https://github.com/Kingpeerless/SENTRA';
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -5,20 +12,24 @@ export interface ProjectItem {
   category: string;
   tagline?: string;
   shortDescription: string;
-  fullDescription: string;
-  contribution: string;
+  overview: string;
+  conceptOrProblem: string;
+  role: string;
+  process: string[];
   technologies: string[];
   status: string;
   statusNote: string;
   image: string;
   imageAlt: string;
   visualCaption: string;
+  videoPostUrl?: string;
+  videoTweetId?: string;
   accentHue: string;
-  aspectClass: string;
   highlights: string[];
   links: {
     label: string;
     url?: string;
+    kind?: 'play' | 'source' | 'external';
     note?: string;
   }[];
 }
@@ -57,7 +68,12 @@ export interface ExploredTool {
 
 export interface TimelineEntry {
   id: string;
-  kind: 'Training' | 'Practice' | 'Independent Build' | 'Contest Submission' | 'Participation';
+  kind:
+    | 'Training'
+    | 'Practice'
+    | 'Independent Build'
+    | 'Contest Submission'
+    | 'Participation';
   title: string;
   description: string;
   focus: string;
@@ -69,21 +85,19 @@ export const SITE_CONFIG = {
   positioning: 'AI Builder | Creative Technologist | Digital Creator',
   tagline: 'Turning ideas into intelligent products and creative experiences.',
   location: 'Nigeria',
-  // Editable availability status shown in Hero & Contact
   availability: {
     label: 'Available for select collaborations & remote opportunities',
     detail:
       'Open to frontend engineering, interactive AI prototyping, creative direction, and human-in-the-loop evaluation projects.',
   },
-  // Editable contact placeholders
   email: 'hello@stephencreates.dev',
   emailPlaceholderNote:
     'Placeholder email — replace with your preferred inbox in src/data/portfolio.ts before publishing.',
   xUrl: 'https://x.com/Stephencreates0',
   xHandle: '@Stephencreates0',
-  githubUrl: '',
+  githubUrl: 'https://github.com/Kingpeerless',
   githubPlaceholderNote:
-    'Add your verified GitHub profile URL in src/data/portfolio.ts when ready.',
+    'Verified GitHub repositories linked for Food Legends and SENTRA.',
 };
 
 export const FOCUS_AREAS = [
@@ -118,37 +132,42 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Game Development / Interactive Entertainment',
     shortDescription:
       'A cartoon-style arcade shooter built around an imaginative world of food-themed heroes, enemies, bosses and progression.',
-    fullDescription:
-      'FOOD LEGENDS combines fast-paced side-scrolling arcade combat with playful culinary world-building. Players choose food-themed heroes—like burger and pizza defenders—and battle waves of whimsical enemies across campaign stages and survival arenas.',
-    contribution:
-      'Game concepting, frontend and interactive canvas implementation using React, PixiJS, and Vite, progression loop design (Food Coins and in-game shop), and RUN.world leaderboard integration work.',
-    technologies: [
-      'React',
-      'PixiJS',
-      'Vite',
-      'TypeScript',
-      'RUN.world Integration',
-      '2D Arcade Physics',
+    overview:
+      'FOOD LEGENDS is a fast-paced, side-scrolling cartoon arcade shooter where burger and pizza heroes face waves of animated food-themed enemies and bosses across structured campaign stages and endless survival arenas.',
+    conceptOrProblem:
+      'Most browser-based mini-games feel throwaway and disconnected. The goal was to build a snappy, expressive arcade world inside a modern React + PixiJS web stack with rewarding progression loops (Food Coins, an in-game shop, and RUN.world leaderboard exploration).',
+    role: 'Creator & Frontend / Game Developer — responsible for game concepting, React + PixiJS arcade engine integration, UI shop & progression flow, and RUN.world leaderboard work.',
+    process: [
+      'Structured a lightweight Vite + React application shell hosting a dedicated PixiJS 2D rendering loop for smooth side-scrolling action.',
+      'Designed distinct hero silhouettes (burger and pizza defenders), enemy wave behaviors, campaign encounters, and survival pacing.',
+      'Built an in-game Food Coins economy and upgrade shop alongside ongoing RUN.world leaderboard integration experiments.',
     ],
+    technologies: ['React', 'PixiJS', 'Vite', 'TypeScript', 'RUN.world Integration'],
     status: 'Evolving playable project',
     statusNote:
-      'Active playable development build. Progression, arcade modes, and RUN.world leaderboard work are evolving iteratively; blockchain wallet features are not presented as complete.',
+      'Playable live on RUN.world with active source code on GitHub. Campaign, survival, and leaderboard systems continue to evolve; blockchain wallet integration is not claimed as complete.',
     image: '/src/assets/images/project_food_legends_1797418223524.jpg',
     imageAlt:
       'Stylized cartoon arcade concept artwork for Food Legends featuring burger and pizza heroes',
-    visualCaption: 'Concept illustration representing Food Legends arcade world & character energy',
+    visualCaption:
+      'Concept illustration representing Food Legends arcade world & character energy',
     accentHue: '#FFB84D',
-    aspectClass: 'lg:col-span-7',
     highlights: [
-      'Side-scrolling 2D arcade gameplay rendered with PixiJS inside a React + Vite shell',
-      'Campaign progression and endless survival modes with distinct enemy behaviors',
-      'In-game economy built around Food Coins and an upgrade shop',
-      'Ongoing RUN.world integration and leaderboard experimentation',
+      'Side-scrolling arcade gameplay rendered with PixiJS inside React + Vite',
+      'Campaign and survival modes with boss encounters and enemy waves',
+      'Food Coins currency and in-game upgrade shop loop',
+      'RUN.world deployment and ongoing leaderboard integration work',
     ],
     links: [
       {
-        label: 'Playable / Repo Link Slot',
-        note: 'Verify and attach your live RUN.world or GitHub URL in src/data/portfolio.ts',
+        label: 'PLAY GAME',
+        url: FOOD_LEGENDS_GAME_URL,
+        kind: 'play',
+      },
+      {
+        label: 'VIEW SOURCE CODE',
+        url: FOOD_LEGENDS_REPO_URL,
+        kind: 'source',
       },
     ],
   },
@@ -160,36 +179,43 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'AI can act. SENTRA keeps it accountable.',
     shortDescription:
       'SENTRA explores how AI agents can operate within clear boundaries through deterministic decisions, transaction controls and human oversight.',
-    fullDescription:
-      'As autonomous software agents gain the ability to call tools and propose actions, teams need explicit guardrails before execution. SENTRA models a structured governance layer where every agent action passes through deterministic rules and human-in-the-loop review.',
-    contribution:
-      'System architecture exploration, security workflow design, and interface prototyping across the Agent Registry, Transaction Firewall, Human Approval Center, and Threat Lab.',
+    overview:
+      'SENTRA is an AI governance and agent-control environment designed around explicit safety boundaries—giving teams visibility into registered agents, policy verdicts, and human-in-the-loop escalation before high-impact actions occur.',
+    conceptOrProblem:
+      'As AI agents gain tool-calling autonomy, relying solely on probabilistic model behavior is unsafe for sensitive workflows. SENTRA explores how deterministic policy gates and structured human approval can constrain agent actions predictably.',
+    role: 'System Designer & Prototype Engineer — architecting the Agent Registry, Transaction Firewall logic, Human Approval Center, Threat Lab workspace, and control-room UX.',
+    process: [
+      'Defined a clear tri-state deterministic decision model—ALLOW, WARN, and BLOCK—to evaluate simulated agent proposals against explicit rules.',
+      'Designed four interconnected operational surfaces: Agent Registry, Transaction Firewall, Human Approval Center, and Threat Lab.',
+      'Prototyped policy trace views so reviewers can inspect why an action was permitted, flagged for human sign-off, or blocked outright.',
+    ],
     technologies: [
       'TypeScript',
       'React',
-      'Policy Decision Engine',
+      'Deterministic Policy Engine',
       'ALLOW / WARN / BLOCK Framework',
       'Human-in-the-Loop UX',
     ],
     status: 'Prototype / ongoing development',
     statusNote:
-      'Architectural prototype focused on policy evaluation and oversight UX. It simulates governance decisions and does not sign or execute real financial transactions.',
+      'Architectural prototype simulating deterministic agent governance and approval workflows. It does not sign or execute real financial transactions.',
     image: '/src/assets/images/project_sentra_security_1797418221244.jpg',
     imageAlt:
       'Minimalist dark architectural concept graphic depicting SENTRA AI policy decision gates',
-    visualCaption: 'Architectural concept diagram of deterministic ALLOW / WARN / BLOCK policy routing',
+    visualCaption:
+      'Architectural concept diagram of deterministic ALLOW / WARN / BLOCK policy routing',
     accentHue: '#C5FF4A',
-    aspectClass: 'lg:col-span-5',
     highlights: [
-      'Agent Registry to catalogue registered autonomous actors and capability scopes',
-      'Transaction Firewall applying deterministic ALLOW, WARN, and BLOCK verdicts',
-      'Human Approval Center for reviewing flagged or high-impact proposed actions',
-      'Threat Lab workspace for testing edge-case prompt and policy scenarios',
+      'Agent Registry tracking autonomous actors and permitted capability scopes',
+      'Transaction Firewall applying deterministic ALLOW, WARN, and BLOCK decisions',
+      'Human Approval Center for reviewing flagged actions before simulated execution',
+      'Threat Lab for testing boundary cases and adversarial prompt scenarios',
     ],
     links: [
       {
-        label: 'Prototype / GitHub Link Slot',
-        note: 'Attach verified repository or interactive prototype URL when public',
+        label: 'VIEW SOURCE CODE',
+        url: SENTRA_REPO_URL,
+        kind: 'source',
       },
     ],
   },
@@ -200,35 +226,44 @@ export const PROJECTS: ProjectItem[] = [
     category: 'AI Filmmaking / Cinematic Storytelling',
     shortDescription:
       'A supernatural prestige-thriller concept about Mara, a linguist who returns to record the last speaker of a dying language, only to discover that the language has been waiting for her.',
-    fullDescription:
-      'Set within a quiet, claustrophobic interview archive, The Last Speaker blends linguistic mystery with psychological tension. As Mara sets up analog recording equipment to preserve a vanishing dialect, subtle acoustic anomalies suggest the language carries an agency of its own.',
-    contribution:
-      'Story concept, narrative scripting, character development for Mara, visual reference generation, and cinematic atmosphere direction.',
+    overview:
+      'The Last Speaker is an atmospheric supernatural thriller concept centered on Mara, a field linguist who steps back into a quiet interview archive to preserve a vanishing tongue—only to realize the language itself holds an uncanny memory.',
+    conceptOrProblem:
+      'Exploring whether generative AI imagery and cinema tools can sustain subtle psychological tension, consistent character presence, and restrained prestige-thriller atmosphere rather than loud spectacle.',
+    role: 'Writer, Director & Visual Concept Creator — crafting the narrative premise, character portrait direction for Mara, interview-room staging, and supernatural acoustic motifs.',
+    process: [
+      'Developed the story arc and character study for Mara grounded in endangered-language fieldwork and analog tape archives.',
+      'Directed AI-generated visual references focused on chiaroscuro tungsten shadows, intimate portrait framing, and quiet dread.',
+      'Unified lighting, props (reel-to-reel recorder, handwritten notes), and supernatural visual motifs into a cohesive contest submission.',
+    ],
     technologies: [
       'AI Image Generation',
       'AI Video Exploration',
       'Narrative Direction',
-      'Character Bible Design',
+      'Character & Portrait Styling',
     ],
     status: 'AI film contest submission',
     statusNote:
-      'Completed and submitted as an AI film contest entry. Visuals displayed here are concept frames representing the visual direction of the piece.',
+      'Submitted as an AI film contest entry. Visuals displayed here are concept frames representing the visual direction of the story.',
     image: '/src/assets/images/project_last_speaker_1797418221680.jpg',
     imageAlt:
       'Moody cinematic concept frame of a linguist inside an atmospheric dimly lit interview room',
-    visualCaption: 'Visual direction frame — Mara in the acoustic interview archive',
+    visualCaption:
+      'Official X film preview & visual direction frame — Mara in the acoustic interview archive',
+    videoPostUrl: 'https://x.com/Stephencreates0/status/2131480686016020746',
+    videoTweetId: '2131480686016020746',
     accentHue: '#E6B87D',
-    aspectClass: 'lg:col-span-4',
     highlights: [
-      'Supernatural prestige-thriller premise centered on endangered linguistics',
-      'Atmospheric interview-room staging with warm tungsten and shadow contrast',
-      'Cohesive character portraiture and recurring supernatural acoustic motifs',
-      'Produced with AI-assisted visual references and storyboarding',
+      'Supernatural prestige-thriller narrative anchored in linguistic preservation',
+      'Dark interview-room chiaroscuro lighting with warm practical tungsten accents',
+      'Portrait consistency and subtle supernatural acoustic tape motifs',
+      'Prepared and submitted for an AI filmmaking competition',
     ],
     links: [
       {
-        label: 'Follow Updates on X',
-        url: 'https://x.com/Stephencreates0',
+        label: 'Original X Post',
+        url: 'https://x.com/Stephencreates0/status/2131480686016020746',
+        kind: 'external',
       },
     ],
   },
@@ -239,35 +274,44 @@ export const PROJECTS: ProjectItem[] = [
     category: 'AI Animation / Creative Production',
     shortDescription:
       'A stylized 3D animated Christmas story about Nick-2, a small delivery robot whose unexpected actions bring a little humanity to a chaotic North Pole.',
-    fullDescription:
-      'In a hyper-efficient holiday sorting facility overwhelmed by last-minute logistics, Nick-2—a compact, worn delivery unit—makes a quiet choice that disrupts the schedule in favor of empathy. The project pairs warm storybook charm with tactile, handcrafted material cues.',
-    contribution:
-      'Story creation, world-building, character styling for Nick-2, lighting direction, and AI animation look-development.',
+    overview:
+      'PTO — December 24th follows Nick-2, a compact handmade-looking delivery unit inside an overwhelmed holiday sorting workshop, whose small unexpected act of care reminds everyone what the season is actually for.',
+    conceptOrProblem:
+      'Many AI-animated shorts feel sterile or plasticky. The creative challenge was designing a warm, tactile, handcrafted 3D world rich in felt, painted wood, brushed copper-brass, and cozy lantern lighting.',
+    role: 'Story Creator & Look-Development Director — designing Nick-2, establishing storybook set architecture, lighting mood, and AI animation direction.',
+    process: [
+      'Sketched Nick-2’s silhouette and expressive optical-eye cues so the robot communicates emotion without needing heavy dialogue.',
+      'Iterated on tactile material prompts—weathered wood, stitched felt, copper-gold hardware, and crimson holiday ribbon accents.',
+      'Composed warm lantern-lit North Pole sorting room frames balancing bustling scale with intimate storybook warmth.',
+    ],
     technologies: [
       'AI Animation Workflows',
-      'Character Look-Dev',
+      'Character Look-Development',
       'Storyboarding',
-      'Prompt Direction',
+      'Tactile Lighting Direction',
     ],
     status: 'Creative project / development',
     statusNote:
-      'Currently in creative development. Artwork represents visual look-development and texture studies rather than final rendered film footage.',
+      'In active creative development. Artwork represents look-development and texture studies rather than final rendered film footage.',
     image: '/src/assets/images/project_pto_nick2_1797418223333.jpg',
     imageAlt:
       'Storybook 3D concept art of small delivery robot Nick-2 holding a gift inside a warm workshop',
-    visualCaption: 'Look-development study — tactile felt, brass, and warm workshop lighting for Nick-2',
-    accentHue: '#F09D63',
-    aspectClass: 'lg:col-span-4',
+    visualCaption:
+      'Official X animation preview & look-development study — tactile felt, copper-brass, and warm workshop lighting for Nick-2',
+    videoPostUrl: 'https://x.com/Stephencreates0/status/2132926143410122941',
+    videoTweetId: '2132926143410122941',
+    accentHue: '#D9822B',
     highlights: [
-      'Tactile handmade texture direction (brushed brass, felt, weathered wood)',
-      'Expressive non-verbal character acting centered on Nick-2',
-      'Warm cinematic twilight lighting contrasted against snow-dusted sets',
-      'Storybook-inspired framing balancing humor and heart',
+      'Handcrafted tactile material direction (felt, brushed copper-gold, painted timber)',
+      'Expressive non-verbal character design centered on Nick-2',
+      'Warm lantern interior glow contrasted against snowy twilight windows',
+      'Storybook framing blending seasonal humor and quiet empathy',
     ],
     links: [
       {
-        label: 'Creative Updates on X',
-        url: 'https://x.com/Stephencreates0',
+        label: 'Original X Post',
+        url: 'https://x.com/Stephencreates0/status/2132926143410122941',
+        kind: 'external',
       },
     ],
   },
@@ -278,10 +322,16 @@ export const PROJECTS: ProjectItem[] = [
     category: 'AI Filmmaking / Visual Storytelling',
     shortDescription:
       'An emotional story exploring wealth, friendship and the things money cannot buy.',
-    fullDescription:
-      'BB.BOY — The Price of Everything contrasts quiet human loyalty with the isolating pull of status and material ambition. Through stark environmental and tonal shifts, the narrative examines what endures when circumstances diverge.',
-    contribution:
-      'Concept development, stylized character direction, visual contrast design, and AI-assisted video production experiments.',
+    overview:
+      'BB.BOY — The Price of Everything is an emotionally driven visual story examining how ambition, inequality, and material status test genuine human friendship—asking what remains valuable when everything else can be bought.',
+    conceptOrProblem:
+      'Communicating emotional tension visually through environmental contrast rather than exposition—juxtaposing humble, rain-slicked neighborhood intimacy against the cold, glittering scale of distant luxury.',
+    role: 'Creator & Visual Storyteller — leading narrative concept, stylized character design, color contrast direction, and AI-assisted video experiments.',
+    process: [
+      'Built a dual-palette visual language pitting warm street-level amber against towering cool steel-blue skylines.',
+      'Developed stylized character framing focused on posture, solitude, and emotional expression.',
+      'Tested AI-assisted video generation tools for shot continuity and dramatic pacing.',
+    ],
     technologies: [
       'AI Video Production',
       'Visual Storytelling',
@@ -290,22 +340,23 @@ export const PROJECTS: ProjectItem[] = [
     ],
     status: 'Creative project / development',
     statusNote:
-      'In active creative development. Concept imagery illustrates tonal contrast and composition studies.',
+      'In creative development. Concept frames illustrate tonal contrast and composition studies.',
     image: '/src/assets/images/project_bb_boy_1797418222975.jpg',
     imageAlt:
       'Painterly concept illustration contrasting a quiet rain-slicked street with a glittering distant skyline',
-    visualCaption: 'Tonal contrast concept — neighborhood intimacy versus distant luxury towers',
+    visualCaption:
+      'Tonal contrast concept — neighborhood intimacy versus distant luxury towers',
     accentHue: '#8DB8FF',
-    aspectClass: 'lg:col-span-4',
     highlights: [
-      'Stylized character design grounded in expressive silhouette and posture',
-      'Visual dichotomy between warm street-level memory and cold luxury scale',
-      'AI-assisted video workflow testing emotional continuity across shots',
+      'Stark visual dichotomy between humble neighborhood streets and luxury towers',
+      'Stylized character design grounded in expressive posture and silence',
+      'AI-assisted video production exploring emotional shot transitions',
     ],
     links: [
       {
-        label: 'Follow Production Notes',
+        label: 'Follow Production Notes on X',
         url: 'https://x.com/Stephencreates0',
+        kind: 'external',
       },
     ],
   },
@@ -321,9 +372,14 @@ export const CREATIVE_LAB_ITEMS: CreativeLabItem[] = [
     status: 'AI film contest submission',
     description:
       'Mood and lighting exploration for Mara’s interview room: warm practical tungsten balanced against deep archive shadows and acoustic tape motifs.',
-    creativeFocus: ['Character framing', 'Supernatural thriller pacing', 'Lighting continuity'],
+    creativeFocus: [
+      'Character framing',
+      'Supernatural thriller pacing',
+      'Lighting continuity',
+    ],
     image: '/src/assets/images/project_last_speaker_1797418221680.jpg',
-    imageAlt: 'Concept still for The Last Speaker showing Mara at an analog tape recorder',
+    imageAlt:
+      'Concept still for The Last Speaker showing Mara at an analog tape recorder',
     relatedProjectId: 'the-last-speaker',
   },
   {
@@ -335,7 +391,11 @@ export const CREATIVE_LAB_ITEMS: CreativeLabItem[] = [
     status: 'Creative project / development',
     description:
       'Testing handmade miniature textures—felt fabric, worn brass joints, and glowing optical eyes—to give a small delivery robot unmistakable warmth.',
-    creativeFocus: ['Tactile surface prompts', 'Expressive eye design', 'Storybook staging'],
+    creativeFocus: [
+      'Tactile surface prompts',
+      'Expressive eye design',
+      'Storybook staging',
+    ],
     image: '/src/assets/images/project_pto_nick2_1797418223333.jpg',
     imageAlt: 'Character look-development study of delivery robot Nick-2',
     relatedProjectId: 'pto-december-24',
@@ -349,7 +409,11 @@ export const CREATIVE_LAB_ITEMS: CreativeLabItem[] = [
     status: 'Creative project / development',
     description:
       'Exploring visual contrast between humble, grounded neighborhoods and towering glass skylines to carry emotional weight without heavy dialogue.',
-    creativeFocus: ['Color temperature contrast', 'Emotional composition', 'AI video pacing'],
+    creativeFocus: [
+      'Color temperature contrast',
+      'Emotional composition',
+      'AI video pacing',
+    ],
     image: '/src/assets/images/project_bb_boy_1797418222975.jpg',
     imageAlt: 'Visual storytelling concept frame for BB.BOY at twilight',
     relatedProjectId: 'bb-boy',
@@ -363,9 +427,14 @@ export const CREATIVE_LAB_ITEMS: CreativeLabItem[] = [
     status: 'Ongoing lab exploration',
     description:
       'Rapid visual experiments testing how architectural geometry, light refraction, and kinetic rhythm can shape short-form creator campaigns and AI video openers.',
-    creativeFocus: ['AI video tools', 'Creator campaign aesthetics', 'Motion rhythm'],
+    creativeFocus: [
+      'AI video tools',
+      'Creator campaign aesthetics',
+      'Motion rhythm',
+    ],
     image: '/src/assets/images/creative_lab_abstract_1797418225085.jpg',
-    imageAlt: 'Abstract basalt monoliths and smoked glass prism with electric lime light beam',
+    imageAlt:
+      'Abstract basalt monoliths and smoked glass prism with electric lime light beam',
   },
 ];
 

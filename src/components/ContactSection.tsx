@@ -1,7 +1,11 @@
 import {ArrowUpRight, Check, Copy, Mail, Send} from 'lucide-react';
 import React, {useState} from 'react';
 import {SITE_CONFIG} from '../data/portfolio';
-import {MagneticElement, ScrollReveal} from './InteractivePrimitives';
+import {
+  MagneticElement,
+  RoomThreshold,
+  ScrollReveal,
+} from './InteractivePrimitives';
 
 interface FormState {
   name: string;
@@ -13,7 +17,6 @@ interface FormState {
 interface SubmissionFeedback {
   status: 'success' | 'awaiting_transport' | 'error';
   message: string;
-  fieldErrors?: Record<string, string>;
 }
 
 const INITIAL_FORM: FormState = {
@@ -56,9 +59,7 @@ export function ContactSection() {
 
     const clientErrors = validateClient(form);
     setFieldErrors(clientErrors);
-    if (Object.keys(clientErrors).length > 0) {
-      return;
-    }
+    if (Object.keys(clientErrors).length > 0) return;
 
     setSubmitting(true);
     try {
@@ -71,9 +72,7 @@ export function ContactSection() {
       const data = await response.json();
 
       if (!response.ok) {
-        if (data?.fieldErrors) {
-          setFieldErrors(data.fieldErrors);
-        }
+        if (data?.fieldErrors) setFieldErrors(data.fieldErrors);
         setFeedback({
           status: 'error',
           message:
@@ -84,10 +83,7 @@ export function ContactSection() {
       }
 
       if (data?.delivered) {
-        setFeedback({
-          status: 'success',
-          message: data.message,
-        });
+        setFeedback({status: 'success', message: data.message});
         setForm(INITIAL_FORM);
         setFieldErrors({});
       } else {
@@ -115,7 +111,7 @@ export function ContactSection() {
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
-      // Clipboard blocked in restricted context
+      // Clipboard blocked
     }
   };
 
@@ -126,7 +122,7 @@ export function ContactSection() {
       setCopiedDraft(true);
       window.setTimeout(() => setCopiedDraft(false), 2000);
     } catch {
-      // Clipboard blocked in restricted context
+      // Clipboard blocked
     }
   };
 
@@ -139,27 +135,29 @@ export function ContactSection() {
   )}`;
 
   return (
-    <section id="contact" className="border-b border-[#252B26] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <section id="contact" className="border-b border-[#252B26] pb-24 sm:pb-32">
+      <RoomThreshold
+        roomNumber="07"
+        roomTitle="Dialogue"
+        subtitle="Open Collaboration Desk"
+      />
+
+      <div className="mx-auto mt-14 max-w-[1360px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Column: Invitation & Direct Channels */}
+          {/* Left Invitation & Direct Channels */}
           <div className="flex flex-col justify-between lg:col-span-5">
             <ScrollReveal>
-              <p className="font-mono text-xs tracking-[0.16em] text-[#C5FF4A] uppercase">
-                Get In Touch
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F4F5F0] sm:text-4xl lg:text-[2.75rem]">
-                Have an idea worth building?
+              <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold leading-[0.98] tracking-tight text-[#F4F5F0]">
+                Have an idea worth{' '}
+                <span className="text-[#C5FF4A]">building?</span>
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#969C95]">
+              <p className="mt-5 text-base leading-relaxed text-[#969C95]">
                 I&apos;m open to interesting collaborations, remote
                 opportunities, creative projects and conversations about
                 technology.
               </p>
 
-              {/* Direct Channels */}
               <div className="mt-10 divide-y divide-[#252B26] border-t border-b border-[#252B26]">
-                {/* Editable Email Placeholder */}
                 <div className="py-5">
                   <div className="flex items-center justify-between gap-4">
                     <div>
@@ -177,17 +175,17 @@ export function ContactSection() {
                       type="button"
                       onClick={handleCopyEmail}
                       aria-label="Copy email address"
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#252B26] bg-[#111512] px-3 py-2 text-xs font-medium text-[#F4F5F0] transition-colors hover:border-[#C5FF4A]/60"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 border border-[#252B26] bg-[#111512] px-3 py-2 font-mono text-xs text-[#F4F5F0] transition-colors hover:border-[#C5FF4A]"
                     >
                       {copiedEmail ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#C5FF4A]" />
-                          <span>Copied</span>
+                          <span>COPIED</span>
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5 text-[#969C95]" />
-                          <span>Copy</span>
+                          <span>COPY</span>
                         </>
                       )}
                     </button>
@@ -197,7 +195,6 @@ export function ContactSection() {
                   </p>
                 </div>
 
-                {/* Verified X Profile */}
                 <div className="py-5">
                   <p className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
                     X / Updates
@@ -213,7 +210,6 @@ export function ContactSection() {
                   </a>
                 </div>
 
-                {/* GitHub Slot */}
                 <div className="py-5">
                   <p className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
                     GitHub Repositories
@@ -237,26 +233,26 @@ export function ContactSection() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delayMs={90}>
-              <p className="mt-10 font-display text-2xl font-semibold tracking-tight text-[#C5FF4A]">
+            <ScrollReveal delayMs={80}>
+              <p className="mt-10 font-display text-2xl font-bold tracking-tight text-[#C5FF4A]">
                 Let&apos;s make something meaningful.
               </p>
             </ScrollReveal>
           </div>
 
-          {/* Right Column: Validated Contact Form */}
+          {/* Right Architectural Contact Form */}
           <div className="lg:col-span-7">
             <ScrollReveal delayMs={60}>
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl border border-[#252B26] bg-[#111512] p-6 sm:p-8"
+                className="border border-[#252B26] bg-[#0B0E0C] p-6 sm:p-8"
               >
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-medium tracking-wide text-[#F4F5F0]"
+                      className="block font-mono text-xs tracking-wider text-[#F4F5F0] uppercase"
                     >
                       Name
                     </label>
@@ -275,7 +271,7 @@ export function ContactSection() {
                       }}
                       placeholder="Your name"
                       aria-invalid={Boolean(fieldErrors.name)}
-                      className="mt-2 min-h-[44px] w-full rounded-lg border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
+                      className="mt-2 min-h-[44px] w-full border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
                     />
                     {fieldErrors.name && (
                       <p className="mt-1.5 text-xs text-amber-300" role="alert">
@@ -287,7 +283,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-medium tracking-wide text-[#F4F5F0]"
+                      className="block font-mono text-xs tracking-wider text-[#F4F5F0] uppercase"
                     >
                       Email
                     </label>
@@ -306,7 +302,7 @@ export function ContactSection() {
                       }}
                       placeholder="you@example.com"
                       aria-invalid={Boolean(fieldErrors.email)}
-                      className="mt-2 min-h-[44px] w-full rounded-lg border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
+                      className="mt-2 min-h-[44px] w-full border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
                     />
                     {fieldErrors.email && (
                       <p className="mt-1.5 text-xs text-amber-300" role="alert">
@@ -319,7 +315,7 @@ export function ContactSection() {
                 <div className="mt-5">
                   <label
                     htmlFor="contact-subject"
-                    className="block text-xs font-medium tracking-wide text-[#F4F5F0]"
+                    className="block font-mono text-xs tracking-wider text-[#F4F5F0] uppercase"
                   >
                     Subject
                   </label>
@@ -337,7 +333,7 @@ export function ContactSection() {
                     }}
                     placeholder="Collaboration, remote role, or creative inquiry"
                     aria-invalid={Boolean(fieldErrors.subject)}
-                    className="mt-2 min-h-[44px] w-full rounded-lg border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
+                    className="mt-2 min-h-[44px] w-full border border-[#252B26] bg-[#090B0A] px-4 py-2.5 text-sm text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
                   />
                   {fieldErrors.subject && (
                     <p className="mt-1.5 text-xs text-amber-300" role="alert">
@@ -349,7 +345,7 @@ export function ContactSection() {
                 <div className="mt-5">
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-medium tracking-wide text-[#F4F5F0]"
+                    className="block font-mono text-xs tracking-wider text-[#F4F5F0] uppercase"
                   >
                     Message
                   </label>
@@ -367,7 +363,7 @@ export function ContactSection() {
                     }}
                     placeholder="Share what you are building, exploring, or looking to collaborate on..."
                     aria-invalid={Boolean(fieldErrors.message)}
-                    className="mt-2 w-full rounded-lg border border-[#252B26] bg-[#090B0A] px-4 py-3 text-sm leading-relaxed text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
+                    className="mt-2 w-full border border-[#252B26] bg-[#090B0A] px-4 py-3 text-sm leading-relaxed text-[#F4F5F0] placeholder:text-[#969C95]/60 focus:border-[#C5FF4A] focus:outline-none"
                   />
                   {fieldErrors.message && (
                     <p className="mt-1.5 text-xs text-amber-300" role="alert">
@@ -376,17 +372,16 @@ export function ContactSection() {
                   )}
                 </div>
 
-                {/* Submission Feedback Region */}
                 {feedback && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className={`mt-5 rounded-xl border p-4 text-sm ${
+                    className={`mt-5 border p-4 text-sm ${
                       feedback.status === 'success'
-                        ? 'border-[#C5FF4A]/60 bg-[#C5FF4A]/10 text-[#F4F5F0]'
+                        ? 'border-[#C5FF4A]/70 bg-[#C5FF4A]/10 text-[#F4F5F0]'
                         : feedback.status === 'awaiting_transport'
-                          ? 'border-amber-400/50 bg-amber-400/10 text-[#F4F5F0]'
-                          : 'border-rose-400/50 bg-rose-400/10 text-[#F4F5F0]'
+                          ? 'border-amber-400/60 bg-amber-400/10 text-[#F4F5F0]'
+                          : 'border-rose-400/60 bg-rose-400/10 text-[#F4F5F0]'
                     }`}
                   >
                     <p className="font-medium">
@@ -404,7 +399,7 @@ export function ContactSection() {
                       <div className="mt-3 flex flex-wrap items-center gap-3">
                         <a
                           href={mailtoHref}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#C5FF4A] px-3.5 py-1.5 text-xs font-semibold text-[#090B0A] transition-colors hover:bg-[#d5ff78]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 bg-[#C5FF4A] px-3.5 py-1.5 text-xs font-semibold text-[#090B0A] transition-colors hover:bg-[#d5ff78]"
                         >
                           <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Open in Email App</span>
@@ -412,7 +407,7 @@ export function ContactSection() {
                         <button
                           type="button"
                           onClick={handleCopyDraft}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#252B26] bg-[#090B0A] px-3.5 py-1.5 text-xs font-medium text-[#F4F5F0] hover:border-[#C5FF4A]"
+                          className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#252B26] bg-[#090B0A] px-3.5 py-1.5 text-xs font-medium text-[#F4F5F0] hover:border-[#C5FF4A]"
                         >
                           {copiedDraft ? (
                             <>
@@ -433,14 +428,16 @@ export function ContactSection() {
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <p className="text-xs text-[#969C95]">
-                    Validated server-side via <span className="font-mono">/api/contact</span>.
+                    Validated server-side via{' '}
+                    <span className="font-mono">/api/contact</span>.
                   </p>
 
-                  <MagneticElement strength={0.2}>
+                  <MagneticElement strength={0.22}>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#C5FF4A] px-6 py-3 text-sm font-semibold text-[#090B0A] whitespace-nowrap shrink-0 transition-colors hover:bg-[#d5ff78] disabled:cursor-not-allowed disabled:opacity-60"
+                      data-cursor-label="SEND"
+                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#C5FF4A] px-6 py-3 text-sm font-semibold text-[#090B0A] whitespace-nowrap shrink-0 transition-colors hover:bg-[#d6ff80] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                       <Send className="h-4 w-4" aria-hidden="true" />

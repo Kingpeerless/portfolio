@@ -1,164 +1,180 @@
-import {ArrowDown, ArrowRight, ChevronDown, MapPin} from 'lucide-react';
+import {ArrowDown, ArrowRight, ChevronDown} from 'lucide-react';
 import {useState} from 'react';
-import {SITE_CONFIG} from '../data/portfolio';
-import {HeroOrbitalVisual} from './HeroOrbitalVisual';
-import {InteractiveHeadline, MagneticElement} from './InteractivePrimitives';
+import {FOCUS_AREAS, SITE_CONFIG} from '../data/portfolio';
+import {HeroCreativeUniverse} from './HeroCreativeUniverse';
+import {KineticWordLine, MagneticElement} from './InteractivePrimitives';
 
 export function HeroSection() {
+  const [activeDiscipline, setActiveDiscipline] = useState(0);
   const [showAvailabilityDetail, setShowAvailabilityDetail] = useState(false);
 
   const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({behavior: 'smooth'});
+    document.getElementById(id)?.scrollIntoView({behavior: 'smooth'});
   };
+
+  const currentFocus = FOCUS_AREAS[activeDiscipline];
 
   return (
     <section
       id="home"
-      className="relative border-b border-[#252B26] pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-20"
+      className="relative flex min-h-[calc(100vh-58px)] flex-col justify-between pt-8 pb-12 sm:pt-12 sm:pb-16"
     >
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Typographic Column */}
-          <div className="flex flex-col justify-between lg:col-span-7">
-            <div>
-              {/* Eyebrow + Location */}
-              <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium tracking-[0.14em] text-[#969C95] uppercase">
-                <span className="text-[#C5FF4A]">
-                  Independent Builder / Creative Technologist
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1.5 text-[#F4F5F0]/80">
-                  <MapPin className="h-3.5 w-3.5 text-[#969C95]" aria-hidden="true" />
-                  {SITE_CONFIG.location}
-                </span>
-              </div>
+      <div className="mx-auto w-full max-w-[1360px] flex-1 px-5 sm:px-8">
+        {/* Top Studio Coordinates Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#252B26]/80 pb-4 text-xs text-[#969C95]">
+          <p className="font-mono tracking-[0.18em] text-[#C5FF4A] uppercase">
+            Independent Builder / Creative Technologist
+          </p>
+          <p className="font-mono tracking-[0.16em] uppercase">
+            {SITE_CONFIG.handle} · {SITE_CONFIG.location}
+          </p>
+        </div>
 
-              {/* Interactive Display Headline */}
-              <InteractiveHeadline
-                lines={['I BUILD WITH AI.', 'I CREATE WITH PURPOSE.']}
-                accentWord="PURPOSE."
-                className="font-display text-[clamp(2.35rem,4.6vw,4.25rem)] font-bold leading-[1.03] tracking-tight"
-              />
-
-              {/* Primary Tagline & Supporting Copy */}
-              <p className="mt-6 max-w-2xl text-lg font-medium leading-relaxed text-[#F4F5F0]/90 sm:text-xl">
-                {SITE_CONFIG.tagline}
-              </p>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#969C95]">
-                From intelligent software products to cinematic AI experiences, I turn
-                ambitious ideas into things people can actually interact with.
-              </p>
-
-              {/* Action Row */}
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <MagneticElement strength={0.22}>
-                  <a
-                    href="#projects"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo('projects');
-                    }}
-                    className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg bg-[#C5FF4A] px-6 py-3 text-sm font-semibold text-[#090B0A] whitespace-nowrap shrink-0 transition-colors hover:bg-[#d5ff78]"
-                  >
-                    <span>Explore My Work</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </MagneticElement>
-
-                <MagneticElement strength={0.2}>
-                  <a
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo('contact');
-                    }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#252B26] bg-[#111512] px-6 py-3 text-sm font-medium text-[#F4F5F0] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5FF4A]/60 hover:text-[#C5FF4A]"
-                  >
-                    <span>Let&apos;s Connect</span>
-                  </a>
-                </MagneticElement>
-              </div>
-            </div>
-
-            {/* Editable Availability Indicator & Brand Signature (clean unboxed treatment) */}
-            <div className="mt-10 border-t border-[#252B26] pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => setShowAvailabilityDetail((v) => !v)}
-                  aria-expanded={showAvailabilityDetail}
-                  className="group inline-flex items-center gap-2 text-left text-xs text-[#969C95] transition-colors hover:text-[#F4F5F0]"
-                >
-                  <span className="font-mono text-[#C5FF4A]">STATUS</span>
-                  <span aria-hidden="true">/</span>
-                  <span>{SITE_CONFIG.availability.label}</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                      showAvailabilityDetail ? 'rotate-180 text-[#C5FF4A]' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => scrollTo('introduction')}
-                  className="inline-flex items-center gap-2 font-mono text-xs tracking-wider text-[#969C95] transition-colors hover:text-[#C5FF4A]"
-                >
-                  <span>SCROLL</span>
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              {showAvailabilityDetail && (
-                <p className="mt-3 max-w-xl text-xs leading-relaxed text-[#969C95]">
-                  {SITE_CONFIG.availability.detail}
-                </p>
-              )}
-            </div>
+        {/* Asymmetrical Stage: Oversized Kinetic Type + My Creative Universe */}
+        <div className="relative mt-8 grid grid-cols-1 items-center gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-8">
+          {/* Oversized Kinetic Headline Composition */}
+          <div className="relative z-10 lg:col-span-7">
+            <h1 className="font-display text-[clamp(2.75rem,7.2vw,6.8rem)] font-bold leading-[0.94] tracking-[-0.035em] uppercase">
+              <span className="block">
+                <KineticWordLine text="I BUILD" />
+              </span>
+              <span className="block sm:pl-[8%]">
+                <KineticWordLine text="WITH AI." />
+              </span>
+              <span className="block">
+                <KineticWordLine text="I CREATE" />
+              </span>
+              <span className="block sm:pl-[12%]">
+                <KineticWordLine text="WITH PURPOSE." accentWord="PURPOSE." />
+              </span>
+            </h1>
           </div>
 
-          {/* Right Column: Interactive Personal Brand Visual */}
-          <div className="lg:col-span-5">
-            <HeroOrbitalVisual />
+          {/* Right Side: Interactive 3D Creative Universe */}
+          <div className="relative z-10 lg:col-span-5">
+            <HeroCreativeUniverse />
           </div>
         </div>
-      </div>
 
-      {/* Subtle Editorial Marquee Divider */}
-      <div
-        aria-hidden="true"
-        className="mt-14 overflow-hidden border-t border-b border-[#252B26]/70 bg-[#111512]/50 py-3"
-      >
-        <div className="flex w-max animate-marquee items-center gap-8 whitespace-nowrap font-mono text-xs tracking-[0.18em] text-[#969C95] uppercase">
-          <span>Stephencreates</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>AI Builder</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Creative Technologist</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Interactive Software</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>AI Filmmaking</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Human-in-the-Loop Systems</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Stephencreates</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>AI Builder</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Creative Technologist</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Interactive Software</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>AI Filmmaking</span>
-          <span className="text-[#C5FF4A]">·</span>
-          <span>Human-in-the-Loop Systems</span>
-          <span className="text-[#C5FF4A]">·</span>
+        {/* Bottom Studio Desk Strip: Copy + CTAs + Interactive Discipline Switch */}
+        <div className="mt-10 grid grid-cols-1 gap-8 border-t border-[#252B26]/80 pt-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-5">
+            <p className="text-base font-medium leading-relaxed text-[#F4F5F0] sm:text-lg">
+              {SITE_CONFIG.tagline}
+            </p>
+            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-[#969C95]">
+              From intelligent software products to cinematic AI experiences, I
+              turn ambitious ideas into things people can actually interact
+              with.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <MagneticElement strength={0.24}>
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo('projects');
+                  }}
+                  data-cursor-label="ENTER"
+                  className="group inline-flex min-h-[44px] items-center gap-3 bg-[#C5FF4A] px-6 py-3 text-sm font-semibold text-[#090B0A] whitespace-nowrap shrink-0 transition-colors hover:bg-[#d6ff80]"
+                >
+                  <span>Explore My Work</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </a>
+              </MagneticElement>
+
+              <MagneticElement strength={0.2}>
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo('contact');
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#252B26] px-6 py-3 text-sm font-medium text-[#F4F5F0] whitespace-nowrap shrink-0 transition-colors hover:border-[#C5FF4A] hover:text-[#C5FF4A]"
+                >
+                  <span>Let&apos;s Connect</span>
+                </a>
+              </MagneticElement>
+            </div>
+          </div>
+
+          {/* Interactive Discipline Switcher */}
+          <div className="lg:col-span-5">
+            <div
+              role="tablist"
+              aria-label="Studio focus modes"
+              className="flex items-center gap-5 border-b border-[#252B26] pb-2.5"
+            >
+              {FOCUS_AREAS.map((area, idx) => {
+                const active = activeDiscipline === idx;
+                return (
+                  <button
+                    key={area.index}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveDiscipline(idx)}
+                    onMouseEnter={() => setActiveDiscipline(idx)}
+                    className={`font-mono text-xs tracking-[0.14em] uppercase whitespace-nowrap shrink-0 transition-colors ${
+                      active
+                        ? 'text-[#C5FF4A]'
+                        : 'text-[#969C95] hover:text-[#F4F5F0]'
+                    }`}
+                  >
+                    <span className="mr-1.5 tabular-nums">{area.index}</span>
+                    {area.title}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 min-h-[64px]">
+              <p className="text-sm font-medium text-[#F4F5F0]">
+                {currentFocus.subtitle}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[#969C95]">
+                {currentFocus.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Editable Availability + Scroll Indicator */}
+          <div className="flex flex-col items-start justify-between gap-4 lg:col-span-2 lg:items-end">
+            <button
+              type="button"
+              onClick={() => setShowAvailabilityDetail((v) => !v)}
+              aria-expanded={showAvailabilityDetail}
+              className="inline-flex items-center gap-1.5 text-left font-mono text-[11px] text-[#969C95] transition-colors hover:text-[#F4F5F0] lg:text-right"
+            >
+              <span className="text-[#C5FF4A]">STATUS:</span>
+              <span>OPEN</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform ${
+                  showAvailabilityDetail ? 'rotate-180 text-[#C5FF4A]' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {showAvailabilityDetail && (
+              <p className="text-xs leading-relaxed text-[#969C95] lg:text-right">
+                {SITE_CONFIG.availability.label}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => scrollTo('introduction')}
+              className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] text-[#969C95] uppercase transition-colors hover:text-[#C5FF4A]"
+            >
+              <span>Enter Studio</span>
+              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

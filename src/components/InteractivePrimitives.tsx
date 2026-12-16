@@ -10,7 +10,7 @@ interface MagneticProps {
 export function MagneticElement({
   children,
   className = '',
-  strength = 0.24,
+  strength = 0.25,
 }: MagneticProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
@@ -31,9 +31,7 @@ export function MagneticElement({
     });
   };
 
-  const handleMouseLeave = () => {
-    setOffset({x: 0, y: 0});
-  };
+  const handleMouseLeave = () => setOffset({x: 0, y: 0});
 
   return (
     <div
@@ -50,137 +48,161 @@ export function MagneticElement({
   );
 }
 
-interface InteractiveHeadlineProps {
-  lines: string[];
-  className?: string;
+interface KineticLetterLineProps {
+  text: string;
   accentWord?: string;
+  className?: string;
 }
 
-export function InteractiveHeadline({
-  lines,
+export function KineticWordLine({
+  text,
+  accentWord,
   className = '',
-  accentWord = 'PURPOSE.',
-}: InteractiveHeadlineProps) {
+}: KineticLetterLineProps) {
   const reducedMotion = useReducedMotion();
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [lineHovered, setLineHovered] = useState(false);
 
   return (
-    <h1 className={className} aria-label={lines.join(' ')}>
-      {lines.map((line, lineIdx) => (
-        <span key={line} className="block">
-          {line.split(' ').map((word, wordIdx) => {
-            const key = `${lineIdx}-${wordIdx}`;
-            const isHovered = hoveredKey === key;
-            const isAccent = word === accentWord;
-            return (
-              <span
-                key={key}
-                onMouseEnter={() => !reducedMotion && setHoveredKey(key)}
-                onMouseLeave={() => setHoveredKey(null)}
-                className={`inline-block mr-[0.26em] last:mr-0 transition-transform duration-200 ease-out ${
-                  isAccent ? 'text-[#C5FF4A]' : 'text-[#F4F5F0]'
-                }`}
-                style={{
-                  transform:
-                    isHovered && !reducedMotion
-                      ? 'translate3d(0, -3px, 0)'
-                      : 'translate3d(0, 0, 0)',
-                }}
-              >
-                {word}
-              </span>
-            );
-          })}
-        </span>
-      ))}
-    </h1>
+    <span
+      onMouseEnter={() => !reducedMotion && setLineHovered(true)}
+      onMouseLeave={() => {
+        setLineHovered(false);
+        setHoveredIdx(null);
+      }}
+      className={`relative inline-block ${className}`}
+      aria-label={text}
+    >
+      {text.split(' ').map((word, wordIdx) => {
+        const isAccent = accentWord && word === accentWord;
+        return (
+          <span
+            key={`${word}-${wordIdx}`}
+            className={`inline-block mr-[0.22em] last:mr-0 ${
+              isAccent ? 'text-[#C5FF4A]' : 'text-[#F4F5F0]'
+            }`}
+          >
+            {word.split('').map((char, charIdx) => {
+              const globalIdx = wordIdx * 20 + charIdx;
+              const isNear =
+                hoveredIdx !== null && Math.abs(hoveredIdx - globalIdx) <= 1;
+              const isExact = hoveredIdx === globalIdx;
+              return (
+                <span
+                  key={globalIdx}
+                  onMouseEnter={() => !reducedMotion && setHoveredIdx(globalIdx)}
+                  className="relative inline-block overflow-hidden align-top"
+                >
+                  {/* Secondary lime-colored displaced echo layer */}
+                  {!reducedMotion && !isAccent && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 text-[#C5FF4A] transition-all duration-200 ease-out select-none"
+                      style={{
+                        opacity: isExact ? 0.95 : isNear ? 0.55 : lineHovered ? 0.16 : 0,
+                        transform: isExact
+                          ? 'translate3d(2px, 3px, 0)'
+                          : isNear
+                            ? 'translate3d(1px, 2px, 0)'
+                            : 'translate3d(0, 100%, 0)',
+                      }}
+                    >
+                      {char}
+                    </span>
+                  )}
+
+                  {/* Primary crisp foreground glyph */}
+                  <span
+                    className="relative z-10 inline-block transition-transform duration-200 ease-out"
+                    style={
+                      reducedMotion
+                        ? undefined
+                        : {
+                            transform: isExact
+                              ? 'translate3d(-1px, -4px, 0)'
+                              : isNear
+                                ? 'translate3d(0, -1.5px, 0)'
+                                : 'translate3d(0, 0, 0)',
+                          }
+                    }
+                  >
+                    {char}
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
-interface TiltCardProps {
-  children: React.ReactNode;
-  onClick?: () => void;
-  className?: string;
-  cursorLabel?: string;
-  ariaLabel?: string;
+interface RoomThresholdProps {
+  roomNumber: string;
+  roomTitle: string;
+  subtitle?: string;
 }
 
-export function TiltProjectCard({
-  children,
-  onClick,
-  className = '',
-  cursorLabel = 'EXPLORE',
-  ariaLabel,
-}: TiltCardProps) {
-  const cardRef = useRef<HTMLElement | null>(null);
+export function RoomThreshold({
+  roomNumber,
+  roomTitle,
+  subtitle,
+}: RoomThresholdProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
-  const finePointer = useIsFinePointer();
-  const [tilt, setTilt] = useState({rx: 0, ry: 0, mx: 50, my: 50, hovered: false});
+  const [entered, setEntered] = useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reducedMotion || !finePointer || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    const ry = (px - 0.5) * 6.5;
-    const rx = (0.5 - py) * 5.5;
-    setTilt({
-      rx,
-      ry,
-      mx: px * 100,
-      my: py * 100,
-      hovered: true,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({rx: 0, ry: 0, mx: 50, my: 50, hovered: false});
-  };
+  useEffect(() => {
+    if (reducedMotion) {
+      setEntered(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setEntered(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setEntered(true);
+            obs.disconnect();
+            break;
+          }
+        }
+      },
+      {threshold: 0.25},
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [reducedMotion]);
 
   return (
-    <article
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      tabIndex={onClick ? 0 : undefined}
-      role={onClick ? 'button' : undefined}
-      aria-label={ariaLabel}
-      data-cursor-label={cursorLabel}
-      className={`group relative overflow-hidden rounded-2xl border border-[#252B26] bg-[#111512] transition-colors duration-200 hover:border-[#3D463E] focus-visible:outline-2 focus-visible:outline-[#C5FF4A] ${
-        onClick ? 'cursor-pointer' : ''
-      } ${className}`}
-      style={{
-        transform:
-          reducedMotion || !finePointer
-            ? undefined
-            : `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translate3d(0, ${
-                tilt.hovered ? '-3px' : '0px'
-              }, 0)`,
-        transition: tilt.hovered
-          ? 'transform 120ms ease-out, border-color 200ms ease'
-          : 'transform 320ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease',
-      }}
+    <div
+      ref={ref}
+      className="mx-auto max-w-[1360px] px-5 pt-8 sm:px-8"
+      aria-hidden="true"
     >
-      {/* Dynamic cursor-tracked specular sheen */}
-      {!reducedMotion && finePointer && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
-          style={{
-            opacity: tilt.hovered ? 1 : 0,
-            background: `radial-gradient(460px circle at ${tilt.mx}% ${tilt.my}%, rgba(197, 255, 74, 0.085), transparent 65%)`,
-          }}
-        />
-      )}
-      {children}
-    </article>
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-[11px] tabular-nums tracking-[0.22em] text-[#C5FF4A] uppercase whitespace-nowrap shrink-0">
+          Room {roomNumber}
+        </span>
+        <div className="relative h-[1px] flex-1 overflow-hidden bg-[#252B26]">
+          <div
+            className="h-full w-full origin-left bg-gradient-to-r from-[#C5FF4A]/70 via-[#F4F5F0]/25 to-transparent transition-transform duration-700 ease-out"
+            style={{
+              transform: entered ? 'scaleX(1)' : 'scaleX(0.08)',
+            }}
+          />
+        </div>
+        <span className="font-mono text-[11px] tracking-[0.18em] text-[#969C95] uppercase whitespace-nowrap shrink-0">
+          {roomTitle}
+          {subtitle ? ` · ${subtitle}` : ''}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -221,7 +243,7 @@ export function ScrollReveal({
           }
         }
       },
-      {threshold: 0.08, rootMargin: '0px 0px -32px 0px'},
+      {threshold: 0.06, rootMargin: '0px 0px -24px 0px'},
     );
 
     observer.observe(el);
@@ -237,8 +259,8 @@ export function ScrollReveal({
           ? undefined
           : {
               opacity: visible ? 1 : 0,
-              transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 18px, 0)',
-              transition: `opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 520ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
+              transform: visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, 20px, 0)',
+              transition: `opacity 540ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 540ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
             }
       }
     >
@@ -269,7 +291,7 @@ export function ResilientImage({
         aria-label={alt}
         className={`flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#161B17] via-[#111512] to-[#090B0A] p-6 text-center ${className}`}
       >
-        <div className="mb-2 h-8 w-8 rounded-full border border-[#C5FF4A]/40 bg-[#C5FF4A]/10" />
+        <div className="mb-2 h-8 w-8 border border-[#C5FF4A]/40 bg-[#C5FF4A]/10" />
         <span className="font-mono text-xs tracking-wider text-[#969C95]">
           {fallbackTitle}
         </span>

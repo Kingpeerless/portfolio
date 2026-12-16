@@ -1,21 +1,29 @@
 import {useEffect, useRef, useState} from 'react';
 import {useIsFinePointer, useReducedMotion} from '../hooks/usePortfolioMotion';
 
-interface NodePoint {
+interface TrailParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  depth: number;
+  life: number;
+  maxLife: number;
   size: number;
-  shape: 'dot' | 'diamond' | 'cross';
-  accent: boolean;
+}
+
+interface RippleWave {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
 }
 
 export function LivingEnvironment() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const followerRef = useRef<HTMLDivElement | null>(null);
-  const spotlightRef = useRef<HTMLDivElement | null>(null);
+  const bgCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const trailCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reticleRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
 
   const reducedMotion = useReducedMotion();
   const isFinePointer = useIsFinePointer();
@@ -24,19 +32,24 @@ export function LivingEnvironment() {
   const [cursorVisible, setCursorVisible] = useState<boolean>(false);
   const [cursorPressed, setCursorPressed] = useState<boolean>(false);
 
-  const pointerRef = useRef({
-    x: -500,
-    y: -500,
-    targetX: -500,
-    targetY: -500,
+  const stateRef = useRef({
+    x: -400,
+    y: -400,
+    targetX: -400,
+    targetY: -400,
+    prevX: -400,
+    prevY: -400,
     scrollY: 0,
+    time: 0,
   });
 
-  // Living geometric background canvas (pauses cleanly when hidden or reduced-motion)
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  const ripplesRef = useRef<RippleWave[]>([]);
+  const particlesRef = useRef<TrailParticle[]>([]);
 
+  // 1. Generative Parametric Wave Topology & Harmonic Click Ripples (NO generic floating dots)
+  useEffect(() => {
+    const canvas = bgCanvasRef.current;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -57,157 +70,171 @@ export function LivingEnvironment() {
 
     resize();
 
-    const nodeCount = width < 768 ? 20 : 38;
-    const shapes: Array<NodePoint['shape']> = ['dot', 'dot', 'diamond', 'cross'];
-    const nodes: NodePoint[] = Array.from({length: nodeCount}, (_, idx) => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: (Math.random() - 0.5) * 0.22,
-      depth: 0.4 + Math.random() * 0.6,
-      size: idx % 7 === 0 ? 3.2 : 1.8 + Math.random() * 1.4,
-      shape: shapes[idx % shapes.length],
-      accent: idx % 6 === 0,
-    }));
-
-    const drawStaticFrame = () => {
+    const drawField = (t: number) => {
       ctx.clearRect(0, 0, width, height);
-      const maxDist = width < 768 ? 115 : 155;
+      const scrollOffset = stateRef.current.scrollY * 0.04;
+      const mx = stateRef.current.x;
+      const my = stateRef.current.y;
 
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        const ay = ((a.y - pointerRef.current.scrollY * 0.08 * a.depth) % height + height) % height;
+      const ribbonCount = width < 768 ? 8 : 13;
+      const stepX = width < 768 ? 28 : 22;
 
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const by = ((b.y - pointerRef.current.scrollY * 0.08 * b.depth) % height + height) % height;
-          const dx = a.x - b.x;
-          const dy = ay - by;
-          const dist = Math.hypot(dx, dy);
+      for (let r = 0; r < ribbonCount; r++) {
+        const ratio = r / (ribbonCount - 1);
+        const baseY = height * (0.12 + ratio * 0.78);
+        const isAccentRibbon = r === 4 || r === 9;
 
-          if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.14;
-            ctx.strokeStyle =
-              a.accent || b.accent
-                ? `rgba(197, 255, 74, ${alpha * 0.85})`
-                : `rgba(150, 156, 149, ${alpha})`;
-            ctx.lineWidth = 0.75;
-            ctx.beginPath();
-            ctx.moveTo(a.x, ay);
-            ctx.lineTo(b.x, by);
-            ctx.stroke();
+        ctx.beginPath();
+        ctx.lineWidth = isAccentRibbon ? 1 : 0.75;
+        ctx.strokeStyle = isAccentRibbon
+          ? 'rgba(197, 255, 74, 0.11)'
+          : `rgba(150, 156, 149, ${0.065 + (1 - Math.abs(ratio - 0.5)) * 0.045})`;
+
+        for (let x = 0; x <= width + stepX; x += stepX) {
+          const waveA = Math.sin(x * 0.0032 + t * 0.45 + r * 0.55 - scrollOffset * 0.04) * 26;
+          const waveB = Math.cos(x * 0.0018 - t * 0.3 + r * 0.9) * 18;
+          let y = baseY + waveA + waveB;
+
+          // Interactive cursor magnetic warp on contour lines
+          if (mx > 0 && my > 0) {
+            const dx = x - mx;
+            const dy = y - my;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 220) {
+              const force = (1 - dist / 220) * (1 - dist / 220);
+              y += (dy >= 0 ? 1 : -1) * force * 34;
+            }
+          }
+
+          if (x === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
           }
         }
+        ctx.stroke();
       }
 
-      for (const n of nodes) {
-        const ny = ((n.y - pointerRef.current.scrollY * 0.08 * n.depth) % height + height) % height;
-        ctx.fillStyle = n.accent ? 'rgba(197, 255, 74, 0.48)' : 'rgba(244, 245, 240, 0.24)';
-        ctx.strokeStyle = n.accent ? 'rgba(197, 255, 74, 0.42)' : 'rgba(150, 156, 149, 0.26)';
+      // Subtle expanding harmonic ripples from studio clicks
+      const activeRipples = ripplesRef.current;
+      for (let i = activeRipples.length - 1; i >= 0; i--) {
+        const rp = activeRipples[i];
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(197, 255, 74, ${rp.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
 
-        if (n.shape === 'dot') {
-          ctx.beginPath();
-          ctx.arc(n.x, ny, n.size * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (n.shape === 'diamond') {
-          ctx.save();
-          ctx.translate(n.x, ny);
-          ctx.rotate(Math.PI / 4);
-          ctx.strokeRect(-n.size, -n.size, n.size * 2, n.size * 2);
-          ctx.restore();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(n.x - n.size, ny);
-          ctx.lineTo(n.x + n.size, ny);
-          ctx.moveTo(n.x, ny - n.size);
-          ctx.lineTo(n.x, ny + n.size);
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
+        rp.radius += 3.2;
+        rp.alpha *= 0.962;
+        if (rp.alpha < 0.01 || rp.radius > rp.maxRadius) {
+          activeRipples.splice(i, 1);
         }
       }
     };
 
     if (reducedMotion) {
-      const handleReducedResize = () => {
+      drawField(0);
+      const onReducedResize = () => {
         resize();
-        drawStaticFrame();
+        drawField(0);
       };
-      drawStaticFrame();
-      window.addEventListener('resize', handleReducedResize);
-      return () => {
-        window.removeEventListener('resize', handleReducedResize);
-      };
+      window.addEventListener('resize', onReducedResize);
+      return () => window.removeEventListener('resize', onReducedResize);
     }
 
     let rafId = 0;
-    let isHidden = document.hidden;
+    let hidden = document.hidden;
+
+    const onStageClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('a, button, input, textarea, [role="button"]')) return;
+      if (ripplesRef.current.length < 4) {
+        ripplesRef.current.push({
+          x: e.clientX,
+          y: e.clientY,
+          radius: 8,
+          maxRadius: Math.max(width, height) * 0.36,
+          alpha: 0.35,
+        });
+      }
+    };
 
     const tick = () => {
-      if (isHidden) return;
-
-      pointerRef.current.scrollY = window.scrollY;
-      const mx = pointerRef.current.x;
-      const my = pointerRef.current.y;
-
-      for (const n of nodes) {
-        n.x += n.vx * n.depth;
-        n.y += n.vy * n.depth;
-
-        if (n.x < -20) n.x = width + 20;
-        if (n.x > width + 20) n.x = -20;
-        if (n.y < -20) n.y = height + 20;
-        if (n.y > height + 20) n.y = -20;
-
-        // Gentle cursor reactivity
-        if (mx > 0 && my > 0) {
-          const ny = ((n.y - pointerRef.current.scrollY * 0.08 * n.depth) % height + height) % height;
-          const dx = n.x - mx;
-          const dy = ny - my;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 0 && dist < 170) {
-            const push = ((170 - dist) / 170) * 0.35;
-            n.x += (dx / dist) * push;
-            n.y += (dy / dist) * push;
-          }
-        }
-      }
-
-      drawStaticFrame();
+      if (hidden) return;
+      stateRef.current.time += 0.016;
+      stateRef.current.scrollY = window.scrollY;
+      drawField(stateRef.current.time);
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const onVisibilityChange = () => {
-      isHidden = document.hidden;
-      if (!isHidden && !rafId) {
+    const onVisibility = () => {
+      hidden = document.hidden;
+      if (!hidden && !rafId) {
         rafId = window.requestAnimationFrame(tick);
-      } else if (isHidden && rafId) {
+      } else if (hidden && rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
     };
 
     window.addEventListener('resize', resize);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('click', onStageClick);
+    document.addEventListener('visibilitychange', onVisibility);
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('click', onStageClick);
+      document.removeEventListener('visibilitychange', onVisibility);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [reducedMotion]);
 
-  // Custom desktop cursor follower & radial spotlight
+  // 2. Custom Interactive Cursor with Responsive Particle Trail & Contextual Labels
   useEffect(() => {
     if (!isFinePointer || reducedMotion) return;
+
+    const trailCanvas = trailCanvasRef.current;
+    const trailCtx = trailCanvas?.getContext('2d') ?? null;
+
+    const resizeTrail = () => {
+      if (!trailCanvas || !trailCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      trailCanvas.width = Math.floor(window.innerWidth * dpr);
+      trailCanvas.height = Math.floor(window.innerHeight * dpr);
+      trailCanvas.style.width = `${window.innerWidth}px`;
+      trailCanvas.style.height = `${window.innerHeight}px`;
+      trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resizeTrail();
 
     let rafId = 0;
     let active = true;
 
     const onMouseMove = (e: MouseEvent) => {
-      pointerRef.current.targetX = e.clientX;
-      pointerRef.current.targetY = e.clientY;
+      const s = stateRef.current;
+      s.targetX = e.clientX;
+      s.targetY = e.clientY;
       if (!cursorVisible) setCursorVisible(true);
+
+      const speed = Math.hypot(e.clientX - s.prevX, e.clientY - s.prevY);
+      s.prevX = e.clientX;
+      s.prevY = e.clientY;
+
+      // Spawn delicate generative particle sparks proportional to cursor velocity
+      if (speed > 6 && particlesRef.current.length < 28) {
+        particlesRef.current.push({
+          x: e.clientX + (Math.random() - 0.5) * 6,
+          y: e.clientY + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1 - 0.25,
+          life: 1,
+          maxLife: 22 + Math.random() * 14,
+          size: 1.2 + Math.random() * 1.5,
+        });
+      }
 
       const target = e.target as HTMLElement | null;
       const labelHost = target?.closest('[data-cursor-label]') as HTMLElement | null;
@@ -229,30 +256,49 @@ export function LivingEnvironment() {
     const onMouseDown = () => setCursorPressed(true);
     const onMouseUp = () => setCursorPressed(false);
 
-    const animateFollower = () => {
+    const tickCursor = () => {
       if (!active) return;
-      const p = pointerRef.current;
-      p.x += (p.targetX - p.x) * 0.18;
-      p.y += (p.targetY - p.y) * 0.18;
+      const s = stateRef.current;
+      s.x += (s.targetX - s.x) * 0.22;
+      s.y += (s.targetY - s.y) * 0.22;
 
-      if (followerRef.current) {
-        followerRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+      if (reticleRef.current) {
+        reticleRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0)`;
       }
-      if (spotlightRef.current) {
-        spotlightRef.current.style.transform = `translate3d(${p.x - 260}px, ${p.y - 260}px, 0)`;
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${s.x - 240}px, ${s.y - 240}px, 0)`;
       }
 
-      rafId = window.requestAnimationFrame(animateFollower);
+      if (trailCtx && trailCanvas) {
+        trailCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const list = particlesRef.current;
+        for (let i = list.length - 1; i >= 0; i--) {
+          const p = list[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 1 / p.maxLife;
+          if (p.life <= 0) {
+            list.splice(i, 1);
+            continue;
+          }
+          trailCtx.fillStyle = `rgba(197, 255, 74, ${p.life * 0.58})`;
+          trailCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tickCursor);
     };
 
+    window.addEventListener('resize', resizeTrail);
     window.addEventListener('mousemove', onMouseMove, {passive: true});
     document.addEventListener('mouseleave', onMouseLeave);
     window.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
-    rafId = window.requestAnimationFrame(animateFollower);
+    rafId = window.requestAnimationFrame(tickCursor);
 
     return () => {
       active = false;
+      window.removeEventListener('resize', resizeTrail);
       window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseleave', onMouseLeave);
       window.removeEventListener('mousedown', onMouseDown);
@@ -266,32 +312,41 @@ export function LivingEnvironment() {
 
   return (
     <>
-      {/* Subtle Living Background Canvas */}
+      {/* Generative Parametric Contour Topology */}
       <canvas
-        ref={canvasRef}
+        ref={bgCanvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 opacity-85"
+        className="pointer-events-none fixed inset-0 z-0"
       />
 
-      {/* Ambient radial spotlight following cursor (desktop fine pointer only) */}
+      {/* Cursor Particle Trail Overlay (desktop fine pointer only) */}
+      {isFinePointer && !reducedMotion && (
+        <canvas
+          ref={trailCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-40"
+        />
+      )}
+
+      {/* Ambient Studio Spotlight */}
       {isFinePointer && !reducedMotion && (
         <div
-          ref={spotlightRef}
+          ref={glowRef}
           aria-hidden="true"
-          className={`pointer-events-none fixed top-0 left-0 z-0 h-[520px] w-[520px] rounded-full transition-opacity duration-300 ${
+          className={`pointer-events-none fixed top-0 left-0 z-0 h-[480px] w-[480px] rounded-full transition-opacity duration-300 ${
             cursorVisible ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
             background:
-              'radial-gradient(circle, rgba(197, 255, 74, 0.055) 0%, rgba(197, 255, 74, 0.015) 36%, rgba(9, 11, 10, 0) 70%)',
+              'radial-gradient(circle, rgba(197, 255, 74, 0.06) 0%, rgba(197, 255, 74, 0.015) 38%, rgba(9, 11, 10, 0) 70%)',
           }}
         />
       )}
 
-      {/* Non-blocking custom cursor follower (desktop fine pointer only) */}
+      {/* Contextual Reticle Follower */}
       {isFinePointer && !reducedMotion && (
         <div
-          ref={followerRef}
+          ref={reticleRef}
           aria-hidden="true"
           className={`pointer-events-none fixed top-0 left-0 z-50 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 ${
             cursorVisible ? 'opacity-100' : 'opacity-0'
@@ -299,18 +354,18 @@ export function LivingEnvironment() {
         >
           {hasTextLabel ? (
             <div
-              className={`flex items-center justify-center rounded-md border border-[#C5FF4A]/70 bg-[#090B0A]/92 px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.14em] text-[#C5FF4A] shadow-lg backdrop-blur-sm transition-transform duration-150 ${
+              className={`flex items-center gap-1.5 border border-[#C5FF4A] bg-[#090B0A]/94 px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.18em] text-[#C5FF4A] shadow-xl backdrop-blur-sm transition-transform duration-150 ${
                 cursorPressed ? 'scale-90' : 'scale-100'
               }`}
             >
-              {cursorLabel}
+              <span>{cursorLabel}</span>
             </div>
           ) : (
             <div
-              className={`rounded-full border transition-all duration-150 ${
+              className={`flex items-center justify-center transition-all duration-150 ${
                 isInteractiveHover
-                  ? 'h-9 w-9 border-[#C5FF4A]/75 bg-[#C5FF4A]/10'
-                  : 'h-5 w-5 border-[#F4F5F0]/35 bg-transparent'
+                  ? 'h-9 w-9 rotate-45 border border-[#C5FF4A] bg-[#C5FF4A]/10'
+                  : 'h-4 w-4 rounded-full border border-[#F4F5F0]/45'
               } ${cursorPressed ? 'scale-75' : 'scale-100'}`}
             />
           )}

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {SITE_CONFIG} from '../data/portfolio';
-import {ScrollReveal} from './InteractivePrimitives';
+import {RoomThreshold, ScrollReveal} from './InteractivePrimitives';
 
 const PROCESS_STAGES = [
   {
@@ -27,21 +27,27 @@ export function AboutSection() {
   const [activeStage, setActiveStage] = useState(0);
 
   return (
-    <section id="about" className="border-b border-[#252B26] py-20 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+    <section id="about" className="pb-24 sm:pb-32">
+      <RoomThreshold
+        roomNumber="04"
+        roomTitle="The Builder"
+        subtitle="Biography & Ethos"
+      />
+
+      <div className="mx-auto mt-14 max-w-[1360px] px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Biography Column */}
+          {/* Editorial Biography Monograph */}
           <div className="lg:col-span-7">
             <ScrollReveal>
-              <p className="font-mono text-xs tracking-[0.16em] text-[#C5FF4A] uppercase">
-                About Me
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#F4F5F0] sm:text-4xl lg:text-[2.75rem]">
-                Curiosity is my starting point. Building is how I explore.
+              <h2 className="font-display text-[clamp(2.1rem,4.6vw,4rem)] font-bold leading-[1.02] tracking-tight text-[#F4F5F0]">
+                Curiosity is my starting point.{' '}
+                <span className="text-[#C5FF4A]">
+                  Building is how I explore.
+                </span>
               </h2>
 
-              <div className="mt-8 space-y-5 text-base leading-relaxed text-[#969C95] sm:text-lg">
-                <p className="text-[#F4F5F0]/90">
+              <div className="mt-10 max-w-2xl space-y-6 text-base leading-relaxed text-[#969C95] sm:text-lg">
+                <p className="text-xl font-medium leading-relaxed text-[#F4F5F0] first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-5xl first-letter:font-bold first-letter:leading-none first-letter:text-[#C5FF4A]">
                   I&apos;m Stephen Ogbaretin, an independent builder and digital
                   creator from Nigeria.
                 </p>
@@ -56,7 +62,7 @@ export function AboutSection() {
                   to AI filmmaking, digital content and creative
                   experimentation.
                 </p>
-                <p className="font-medium text-[#F4F5F0]">
+                <p className="border-t border-[#252B26] pt-6 font-display text-xl font-semibold text-[#F4F5F0]">
                   I believe the best way to understand emerging technology is to
                   build with it.
                 </p>
@@ -64,46 +70,45 @@ export function AboutSection() {
             </ScrollReveal>
           </div>
 
-          {/* Right Editorial Metadata & Process Loop */}
+          {/* Right Marginalia & Studio Process Dial */}
           <div className="lg:col-span-5">
             <ScrollReveal delayMs={80}>
-              <div className="rounded-2xl border border-[#252B26] bg-[#111512] p-6 sm:p-8">
-                <dl className="grid grid-cols-2 gap-6 border-b border-[#252B26] pb-6">
+              <div className="border-t border-[#252B26] pt-6 lg:border-t-0 lg:border-l lg:pl-10">
+                <dl className="grid grid-cols-2 gap-6 border-b border-[#252B26] pb-8">
                   <div>
-                    <dt className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
+                    <dt className="font-mono text-[11px] tracking-[0.16em] text-[#969C95] uppercase">
                       Base
                     </dt>
-                    <dd className="mt-1.5 text-sm font-medium text-[#F4F5F0]">
+                    <dd className="mt-1.5 font-display text-lg font-semibold text-[#F4F5F0]">
                       {SITE_CONFIG.location}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
-                      Identity
+                    <dt className="font-mono text-[11px] tracking-[0.16em] text-[#969C95] uppercase">
+                      Handle
                     </dt>
-                    <dd className="mt-1.5 text-sm font-medium text-[#F4F5F0]">
+                    <dd className="mt-1.5 font-display text-lg font-semibold text-[#F4F5F0]">
                       {SITE_CONFIG.handle}
                     </dd>
                   </div>
                   <div className="col-span-2">
-                    <dt className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
-                      Focus Intersection
+                    <dt className="font-mono text-[11px] tracking-[0.16em] text-[#969C95] uppercase">
+                      Working Intersection
                     </dt>
-                    <dd className="mt-1.5 text-sm font-medium text-[#F4F5F0]">
-                      Software Development · Applied AI · Visual Storytelling
+                    <dd className="mt-1.5 text-sm leading-relaxed text-[#F4F5F0]/85">
+                      Software Development · Applied AI · Creative Storytelling
                     </dd>
                   </div>
                 </dl>
 
-                {/* Interactive Process Switcher */}
-                <div className="mt-6">
-                  <p className="font-mono text-[11px] tracking-[0.14em] text-[#C5FF4A] uppercase">
+                <div className="mt-8">
+                  <p className="font-mono text-[11px] tracking-[0.16em] text-[#C5FF4A] uppercase">
                     How Ideas Move
                   </p>
                   <div
                     role="tablist"
                     aria-label="Working stages"
-                    className="mt-3 grid grid-cols-3 gap-1.5"
+                    className="mt-4 flex items-center gap-6 border-b border-[#252B26] pb-3"
                   >
                     {PROCESS_STAGES.map((stage, idx) => {
                       const active = activeStage === idx;
@@ -114,23 +119,23 @@ export function AboutSection() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActiveStage(idx)}
-                          className={`min-h-[40px] rounded-lg px-2.5 py-2 text-left font-mono text-xs transition-colors ${
+                          className={`font-mono text-xs tracking-[0.14em] tabular-nums transition-colors ${
                             active
-                              ? 'bg-[#C5FF4A] text-[#090B0A] font-semibold'
-                              : 'bg-[#090B0A] text-[#969C95] hover:text-[#F4F5F0]'
+                              ? 'text-[#C5FF4A] font-semibold'
+                              : 'text-[#969C95] hover:text-[#F4F5F0]'
                           }`}
                         >
-                          <span className="tabular-nums">{stage.index}</span>
+                          {stage.index}
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="mt-4 min-h-[86px]">
-                    <h3 className="font-display text-lg font-semibold text-[#F4F5F0]">
+                  <div className="mt-5 min-h-[96px]">
+                    <h3 className="font-display text-2xl font-bold text-[#F4F5F0]">
                       {PROCESS_STAGES[activeStage].title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#969C95]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#969C95]">
                       {PROCESS_STAGES[activeStage].detail}
                     </p>
                   </div>
