@@ -162,7 +162,7 @@ export function ContactSection() {
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <p className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
-                        Email (Editable Placeholder)
+                        Email
                       </p>
                       <a
                         href={`mailto:${SITE_CONFIG.email}`}
@@ -190,9 +190,6 @@ export function ContactSection() {
                       )}
                     </button>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#969C95]">
-                    {SITE_CONFIG.emailPlaceholderNote}
-                  </p>
                 </div>
 
                 <div className="py-5">
@@ -206,6 +203,21 @@ export function ContactSection() {
                     className="mt-1.5 inline-flex items-center gap-2 text-base font-medium text-[#F4F5F0] transition-colors hover:text-[#C5FF4A]"
                   >
                     <span>{SITE_CONFIG.xHandle}</span>
+                    <ArrowUpRight className="h-4 w-4 text-[#C5FF4A]" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div className="py-5">
+                  <p className="font-mono text-[11px] tracking-[0.14em] text-[#969C95] uppercase">
+                    LinkedIn
+                  </p>
+                  <a
+                    href={SITE_CONFIG.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-2 text-base font-medium text-[#F4F5F0] transition-colors hover:text-[#C5FF4A]"
+                  >
+                    <span>View LinkedIn Profile</span>
                     <ArrowUpRight className="h-4 w-4 text-[#C5FF4A]" aria-hidden="true" />
                   </a>
                 </div>
