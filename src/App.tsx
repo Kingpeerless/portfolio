@@ -1,8 +1,12 @@
-import {useEffect, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect, useRef, useState} from 'react';
 import {ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Code2, Copy, Film, Mail, Menu, Play, X} from 'lucide-react';
 import {PROJECTS, SITE_CONFIG, SKILL_CLUSTERS, TIMELINE_ITEMS, CREATIVE_LAB_ITEMS, type ProjectItem} from './data/portfolio';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/plus-jakarta-sans';
 import './rebuild.css';
 import './cinematic.css';
+import './spatial.css';
+const SpatialGallery=lazy(()=>import('./components/SpatialGallery'));
 
 const name: Record<string,string> = {
  'food-legends':'Food Legends', sentra:'SENTRA', 'the-last-speaker':'The Last Speaker',
@@ -66,7 +70,17 @@ const processes=[
 ];
 function Process() {
  const [step,setStep]=useState(0);
- return <section className="process-section" id="process"><div className="section-heading"><div><h2>From thought to <em>reality.</em></h2><p>The sequence behind every build and every frame.</p></div></div><div className="process-board"><div className="process-tabs" role="group" aria-label="Creative process stages">{processes.map((p,i)=><button key={p.title} aria-pressed={step===i} onClick={()=>setStep(i)}><span>0{i+1}</span>{p.title}<ChevronRight size={18}/></button>)}</div><div className="process-content" key={step}><span className="process-tag">{processes[step].tag}</span><h3>{processes[step].title}<span className="period">.</span></h3><p>{processes[step].text}</p><div className="process-detail">{processes[step].detail}</div><div className="time-track"><i style={{width:((step+1)*25)+'%'}}/></div><div className="process-actions"><button onClick={()=>setStep(mod(step-1,4))} aria-label="Previous stage"><ChevronLeft/></button><button onClick={()=>setStep(mod(step+1,4))} aria-label="Next stage"><ChevronRight/></button></div></div></div></section>;
+ const [playing,setPlaying]=useState(false);
+ const processFrames=[PROJECTS[4],PROJECTS[1],PROJECTS[0],PROJECTS[2]];
+ useEffect(()=>{if(!playing)return;if(step>=processes.length-1){setPlaying(false);return}const timer=window.setTimeout(()=>setStep(step+1),4500);return()=>window.clearTimeout(timer)},[playing,step]);
+ const go=(i:number)=>{setStep(i);setPlaying(false)};
+ return <section className="process-section cinematic-process" id="process">
+ <div className="section-heading"><div><h2>From thought<br/>to <em>reality.</em></h2><p>The creative process is my timeline. Scrub through it.</p></div><span className="sequence-label"><span className="chapter-mark"/> SEQUENCE / CREATION</span></div>
+ <div className="edit-suite"><div className="edit-head"><span><i/> CREATION SEQUENCE</span><span>SHOT {String(step+1).padStart(2,'0')} / 04</span><span>PROJECT CONCEPT STILL</span></div>
+ <div className="edit-preview"><img key={step} src={processFrames[step].image} alt={processFrames[step].imageAlt} loading="lazy"/><div className="edit-shadow"/><div className="edit-copy" key={step}><span>{processes[step].tag}</span><h3>{processes[step].title}<b>.</b></h3><p>{processes[step].text}</p><small>{processes[step].detail}</small></div><span className="edit-timecode">00:0{step*4}:00</span></div>
+ <div className="edit-tools"><button onClick={()=>{if(!playing&&step===3)setStep(0);setPlaying(p=>!p)}} aria-pressed={playing} aria-label={playing?'Pause creative sequence':'Play creative sequence'} className="edit-play">{playing?<span className="pause-symbol"/>:<Play size={17} fill="currentColor"/>}{playing?'Pause':'Play sequence'}</button><label className="edit-scrub"><span>Scrub timeline</span><input type="range" min={0} max={3} value={step} step={1} onChange={e=>go(Number(e.target.value))} aria-label="Creative process stage"/></label><span className="edit-step">0{step+1}:04</span></div>
+ <div className="edit-timeline" role="group" aria-label="Creative process timeline">{processes.map((p,i)=><button key={p.title} className={i===step?'active':''} onClick={()=>go(i)} aria-pressed={i===step}><div className="edit-thumb"><img src={processFrames[i].image} alt="" loading="lazy"/><span>0{i+1}</span></div><strong>{p.title}</strong><span>{i*4}s — {(i+1)*4}s</span></button>)}</div></div>
+ </section>;
 }
 function About() {
  return <section id="about" className="signal-about">
@@ -92,6 +106,8 @@ export default function App(){
  const [project,setProject]=useState<ProjectItem|undefined>(readProject);
  const [menu,setMenu]=useState(false);
  const [scroll,setScroll]=useState(0);
+ const [heroActive,setHeroActive]=useState(2);
+ const heroProject=PROJECTS[heroActive];
  const [entering,setEntering]=useState(false);
  const entryTimer=useRef<number|undefined>(undefined);
  useEffect(()=>()=>{if(entryTimer.current)window.clearTimeout(entryTimer.current)},[]);
@@ -105,13 +121,22 @@ export default function App(){
  return <div className="studio-portfolio cinematic"><a href="#main-content" className="skip-link">Skip to main content</a>
  <header className="site-nav"><a className="wordmark" href="#top" onClick={()=>nav('top')}><span className="brand-orbit" aria-hidden="true"><i/></span><span>stephen<b>creates.</b></span></a><nav className={menu?'nav-links is-open':'nav-links'} aria-label="Main navigation">{[['work','Worlds'],['about','About'],['process','Process'],['skills','Skills'],['contact','Contact']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>nav(id)}>{label}</a>)}</nav><a className="nav-cta" href="#contact" onClick={()=>nav('contact')}>Let's create <ArrowUpRight size={16}/></a><button className="mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></header>
  {project?<CaseStudy project={project} onBack={backToWork}/>:<main id="main-content">
- <section className={'portal-hero'+(entering?' portal-going':'')} id="top" ref={heroRef} style={{'--scroll':scroll} as React.CSSProperties} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();heroRef.current?.style.setProperty('--px',String((e.clientX-r.left)/r.width-.5));heroRef.current?.style.setProperty('--py',String((e.clientY-r.top)/r.height-.5))}} onPointerLeave={()=>{heroRef.current?.style.setProperty('--px','0');heroRef.current?.style.setProperty('--py','0')}}>
-  <div className="portal-art" aria-hidden="true"/><div className="portal-shade" aria-hidden="true"/><div className="portal-coordinates"><span><i/> STUDIO TRANSMISSION / SC-01</span><span>INDEPENDENT / NIGERIA</span></div>
-  <div className="portal-reticle" aria-hidden="true"><div/><div/><div/></div>
-  <div className="portal-content"><div className="portal-identity"><span className="identity-rule"/> STEPHEN OGBARETIN <span className="identity-dot"/></div><h1>STEPHEN<br/><span>CREATES<span className="period">.</span></span></h1><div className="portal-tagline">I build worlds<span>.</span><br/>Then bring them to life<span>.</span></div><p>AI builder, interactive product designer and visual storyteller. From intelligent systems to cinematic universes.</p><a className="transmit-button hero-enter" href="#work" onClick={enterWorlds}>Enter my universe <ArrowRight size={20}/></a></div>
-  <div className="portal-hud"><div className="hud-left"><div className="hud-bars" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div><span>CODE · DESIGN · CINEMA</span></div><a className="scroll-cue" href="#work"><span>SCROLL TO EXPLORE</span><ArrowDown size={16}/></a><span className="portal-count">01 / THRESHOLD</span></div>
+ <section className={'portal-hero spatial-hero'+(entering?' portal-going':'')} id="top" ref={heroRef} style={{'--scroll':scroll,'--world-accent':heroProject.accentHue} as React.CSSProperties}>
+  <div className="spatial-atmosphere" aria-hidden="true"/><div className="spectral-grid" aria-hidden="true"/>
+  <div className="exhibit-topline"><span><i/> THE STEPHENCREATES EXHIBITION</span><span>INTERACTIVE PORTFOLIO / 2026</span></div>
+  <div className="exhibition-stage">
+   <Suspense fallback={<div className="suspense-art"><img src={heroProject.image} alt={heroProject.imageAlt}/></div>}><SpatialGallery projects={PROJECTS} active={heroActive} onSelect={setHeroActive} onOpen={openProject}/></Suspense>
+  </div>
+  <div className="exhibit-shade" aria-hidden="true"/>
+  <div className="exhibit-intro"><div className="exhibit-author">Stephen Ogbaretin <span> / Nigeria</span></div><h1>Ideas <br/>have<br/><em>gravity.</em></h1><p>I build interactive products, intelligent systems and cinematic worlds. Explore the things I've brought to life.</p><a className="artifact-primary" href="#work" onClick={enterWorlds}>Enter the archive <ArrowRight size={18}/></a></div>
+  <div className="exhibit-panel">
+   <div className="artifact-meta"><div className="artifact-count"><b>{heroProject.index}</b><span>/ 05</span></div><span>NOW VIEWING<br/>{category[heroProject.id]}</span></div>
+   <div className="artifact-title"><h2>{short(heroProject)}<span>.</span></h2><button onClick={()=>openProject(heroProject.id)} className="artifact-open" aria-label={'Open '+short(heroProject)}><ArrowUpRight size={22}/></button></div>
+   <div className="artifact-navigation" role="group" aria-label="Navigate 3D exhibition"><button onClick={()=>setHeroActive(i=>mod(i-1,PROJECTS.length))} aria-label="Previous exhibition project"><ChevronLeft size={20}/></button><div className="artifact-dots">{PROJECTS.map((p,i)=><button key={p.id} aria-pressed={heroActive===i} onClick={()=>setHeroActive(i)} aria-label={'Show '+short(p)}><span/></button>)}</div><button onClick={()=>setHeroActive(i=>mod(i+1,PROJECTS.length))} aria-label="Next exhibition project"><ChevronRight size={20}/></button></div>
+  </div>
+  <div className="exhibit-bottom"><span>01—05 / ORIGINAL PROJECT CONCEPTS</span><span><i/> DRAG THE EXHIBITION · SELECT A FRAME TO EXPLORE</span><a href="#work">SCROLL FOR MORE <ArrowDown size={15}/></a></div>
  </section>
- <div className="transition-strip" aria-hidden="true"><span>IDEA</span><span className="transition-line"/><span>DESIGN</span><span className="transition-line"/><span>BUILD</span><span className="transition-line"/><span>EXPERIENCE</span></div>
+ <div className="transition-strip exhibition-transition"><span>ONE CREATOR</span><span className="transition-line"/><span>FIVE WORLDS</span><span className="transition-line"/><span>INFINITE CURIOSITY</span></div>
  <Reel openProject={openProject}/><About/><Process/><Skills/>
  <section className="lab-section" id="lab"><div className="lab-image"><img src={CREATIVE_LAB_ITEMS[3].image} alt={CREATIVE_LAB_ITEMS[3].imageAlt} loading="lazy"/></div><div><h2>Beyond the <em>frame.</em></h2><p>The creative lab is where I experiment with motion, visual direction and emerging technologies. Not every experiment has to become a product.</p><a className="text-link" href={SITE_CONFIG.xUrl} {...ext}>Follow my experiments on X <ArrowUpRight size={17}/></a></div></section><Contact/>
  </main>}
