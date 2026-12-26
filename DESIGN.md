@@ -1,8 +1,8 @@
-# Stephencreates — the moving contact sheet
-A personal digital studio, not a conventional portfolio template. A dark midnight-blue cinema room, warm ivory editorial type, vivid coral-orange and acid-lime focus accents. Project artwork is the hero; the navigation is quiet and the interactive reel is the primary transition into real evidence.
+# Stephencreates — the threshold
 
-- Use Bricolage Grotesque for expressive headlines and a clean humanist body font. Large title, readable body, honest metadata.
-- Let the visitor move through a virtual creative lens: hero, interactive film reel, full case studies, process, contact.
-- Distinct project cover compositions, not a grid of generic UI cards.
-- Use real project concept frames as previews and identify their provenance in captions.
-- Motion is brief, purposeful and respects reduced motion. Each draggable interaction has accessible buttons.
+The portfolio is a cinematic science-fiction experience: enter an engineered camera aperture, move into a richly illustrated archive of five project worlds, then meet the creator, explore process and make contact. The atmospheric hero artwork is an original AI-generated environmental illustration, not a project claim. Existing images are explicitly concept frames. No invented metrics or testimonials.
+
+- Blackened cobalt, silver and ice-blue light, with amber as the physical light inside the aperture. Dark environment makes film artwork read like luminous frames.
+- New large title treatment, full-bleed art, a cinematic project viewer and filmstrip instead of generic cards.
+- Pointer-sensitive parallax and scroll-driven camera movement, scene transitions and functional archive selection via swipe, keyboard and accessible buttons.
+- Generous negative space around type, mobile-first fallback, reduced-motion support, full keyboard focus and practical contact pathways.
